@@ -10,4 +10,13 @@ const extractDigits = (value) => {
   return digits ? Number(digits) : NaN;
 };
 
-export { isWithinLength, isPalindrome, extractDigits };
+const toMinutes = (time) => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+const isMeetingWithinWorkday = (workStart, workEnd, meetingStart, duration) =>
+  toMinutes(meetingStart) >= toMinutes(workStart) &&
+  toMinutes(meetingStart) + duration <= toMinutes(workEnd);
+
+Object.assign(window, { isWithinLength, isPalindrome, extractDigits, isMeetingWithinWorkday });
