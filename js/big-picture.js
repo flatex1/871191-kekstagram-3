@@ -38,16 +38,31 @@ const createComment = ({ avatar, name, message }) => {
   return item;
 };
 
+const COMMENTS_PER_PAGE = 5;
+let currentComments = [];
+let shownComments = 0;
+
+const renderNextComments = () => {
+  const nextComments = currentComments.slice(shownComments, shownComments + COMMENTS_PER_PAGE);
+  commentsList.append(...nextComments.map(createComment));
+  shownComments += nextComments.length;
+  shownCount.textContent = shownComments;
+  commentsLoader.classList.toggle('hidden', shownComments >= currentComments.length);
+};
+
+commentsLoader.addEventListener('click', renderNextComments);
+
 const openBigPicture = (photo) => {
   bigPictureImage.src = photo.url;
   bigPictureImage.alt = photo.description;
   likesCount.textContent = photo.likes;
-  shownCount.textContent = photo.comments.length;
   totalCount.textContent = photo.comments.length;
   caption.textContent = photo.description;
-  commentsList.replaceChildren(...photo.comments.map(createComment));
-  commentCount.classList.add('hidden');
-  commentsLoader.classList.add('hidden');
+  currentComments = photo.comments;
+  shownComments = 0;
+  commentsList.replaceChildren();
+  commentCount.classList.remove('hidden');
+  renderNextComments();
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
 };
