@@ -1,3 +1,6 @@
+import { sendData } from './api.js';
+import { showMessage } from './messages.js';
+
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
 const overlay = form.querySelector('.img-upload__overlay');
@@ -27,8 +30,20 @@ document.addEventListener('keydown', (evt) => {
     evt.preventDefault(); closeForm();
   }
 });
-form.addEventListener('submit', (evt) => {
+const submitButton = form.querySelector('.img-upload__submit');
+form.addEventListener('submit', async (evt) => {
+  evt.preventDefault();
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
+  }
+  submitButton.disabled = true;
+  try {
+    await sendData(new FormData(form));
+    closeForm();
+    showMessage('success');
+  } catch {
+    showMessage('error');
+  } finally {
+    submitButton.disabled = false;
   }
 });
