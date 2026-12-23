@@ -3,6 +3,10 @@ import { showMessage } from './messages.js';
 
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
+const preview = form.querySelector('.img-upload__preview img');
+const effectPreviews = form.querySelectorAll('.effects__preview');
+const initialPreview = preview.src;
+let previewUrl = '';
 const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('.img-upload__cancel');
 const hashtags = form.querySelector('.text__hashtags');
@@ -18,9 +22,23 @@ pristine.addValidator(description, (value) => value.length <= 140, 'Не бол�
 
 const closeForm = () => {
   overlay.classList.add('hidden'); document.body.classList.remove('modal-open'); form.reset(); pristine.reset();
+  URL.revokeObjectURL(previewUrl);
+  preview.src = initialPreview;
+  effectPreviews.forEach((element) => {
+    element.style.backgroundImage = '';
+  });
 };
 fileInput.addEventListener('change', () => {
+  if (!fileInput.files.length) {
+    return;
+  }
   overlay.classList.remove('hidden'); document.body.classList.add('modal-open');
+  URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(fileInput.files[0]);
+  preview.src = previewUrl;
+  effectPreviews.forEach((element) => {
+    element.style.backgroundImage = `url(${previewUrl})`;
+  });
 });
 cancelButton.addEventListener('click', (evt) => {
   evt.preventDefault(); closeForm();
